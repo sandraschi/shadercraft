@@ -906,7 +906,12 @@ mod tests {
         let outside = base.join("outside");
         let _ = std::fs::create_dir_all(&outside);
         let link = roots.write.join("leak");
+        #[cfg(windows)]
         let made = std::os::windows::fs::symlink_dir(&outside, &link);
+        #[cfg(unix)]
+        let made = std::os::unix::fs::symlink(&outside, &link);
+        #[cfg(not(any(windows, unix)))]
+        let made: std::io::Result<()> = Err(std::io::Error::other("symlinks unsupported"));
         if made.is_ok() {
             let via = link.join("evil.png");
             let attempt =

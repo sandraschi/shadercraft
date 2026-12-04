@@ -12,7 +12,7 @@
     CliBin      = 'shadercraft-mcp'
     CliSmoke    = @('--db', '{db}', 'status')
     McpArgs     = @('--mcp')
-    McpSmoke    = @('--mcp')
+    McpSmoke    = @('--db', '{db}', '--mcp', '--automation-read-root', '.', '--automation-write-root', '.')
     Installer   = $true
     Mcpb        = $true
     Floor       = $true
