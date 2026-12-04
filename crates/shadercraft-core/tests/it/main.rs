@@ -145,3 +145,257 @@ fn encode_png_roundtrip_dimensions() {
     let bytes = encode_png_rgba(16, 16, &rgba).unwrap_or_default();
     assert_eq!(&bytes[0..8], &[137, 80, 78, 71, 13, 10, 26, 10]);
 }
+
+#[test]
+fn all_thirteen_node_kinds_evaluate_in_unit_range() {
+    use shadercraft_core::{Command, NodeKind};
+    let kinds = [
+        NodeKind::ValueNoise,
+        NodeKind::GradientNoise,
+        NodeKind::Voronoi,
+        NodeKind::Fbm,
+        NodeKind::LinearGradient,
+        NodeKind::RadialGradient,
+        NodeKind::SdfCircle,
+        NodeKind::SdfBox,
+        NodeKind::Threshold,
+        NodeKind::Smoothstep,
+        NodeKind::Blend,
+        NodeKind::Invert,
+        NodeKind::Levels,
+    ];
+    for kind in kinds {
+        let mut eng = ShaderEngine::default();
+        let id = eng.create_graph(kind.as_str()).unwrap_or_default();
+        let added = Command::AddNode {
+            graph_id: id.clone(),
+            kind: kind.as_str().to_string(),
+            params: HashMap::new(),
+        }
+        .dispatch(&mut eng);
+        assert!(added.is_ok(), "failed to add {:?}", kind);
+        let h = eng.eval_height(&id, 64).unwrap_or_default();
+        assert_eq!(h.len(), 64 * 64);
+        assert!(h.iter().all(|v| v.is_finite() && *v >= 0.0 && *v <= 1.0));
+    }
+}
+
+#[test]
+fn unknown_graph_id_returns_error() {
+    let eng = ShaderEngine::default();
+    assert!(eng.eval_height("no_such_graph", 64).is_err());
+    assert!(eng.render_rgba("no_such_graph", 64, "albedo").is_err());
+    assert!(eng.height_stats("no_such_graph", 64).is_err());
+}
+
+#[test]
+fn unknown_map_name_returns_error() {
+    let (eng, id) = engine_with(GraphPreset::BrushedMetal);
+    assert!(eng.render_rgba(&id, 64, "bogus_map").is_err());
+}
+
+#[test]
+fn unknown_node_kind_command_returns_error() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let id = eng.create_graph("err probe").unwrap_or_default();
+    let res = Command::AddNode {
+        graph_id: id,
+        kind: "not_a_real_node".to_string(),
+        params: HashMap::new(),
+    }
+    .dispatch(&mut eng);
+    assert!(res.is_err());
+}
+
+#[test]
+fn unknown_preset_command_returns_error() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let res = Command::LoadPreset {
+        preset: "chrome_bogus".to_string(),
+    }
+    .dispatch(&mut eng);
+    assert!(res.is_err());
+}
+
+#[test]
+fn delete_node_removes_attached_edges() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let id = eng.create_graph("del probe").unwrap_or_default();
+    let added = Command::AddNode {
+        graph_id: id.clone(),
+        kind: "voronoi".to_string(),
+        params: HashMap::new(),
+    }
+    .dispatch(&mut eng)
+    .unwrap_or_default();
+    let nid = added
+        .get("added")
+        .and_then(|a| a.get("id"))
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+    assert!(!nid.is_empty());
+    let wired = Command::ConnectNodes {
+        graph_id: id.clone(),
+        from: nid.clone(),
+        to: "n2".to_string(),
+        input: 0,
+    }
+    .dispatch(&mut eng);
+    assert!(wired.is_ok());
+    let deleted = Command::DeleteNode {
+        graph_id: id.clone(),
+        node_id: nid.clone(),
+    }
+    .dispatch(&mut eng);
+    assert!(deleted.is_ok());
+    if let Ok(g) = eng.graph(&id) {
+        assert!(g.nodes.iter().all(|n| n.id != nid));
+        assert!(g.edges.iter().all(|e| e.from != nid && e.to != nid));
+    }
+}
+
+#[test]
+fn sqlite_persistence_roundtrip_preserves_graphs_and_nodes() {
+    use shadercraft_core::Command;
+    let mut db = std::env::temp_dir();
+    db.push(format!("shadercraft_core_rt_{}.db", std::process::id()));
+    let _ = std::fs::remove_file(&db);
+
+    let mut eng = ShaderEngine::open_or_seed(&db).unwrap_or_default();
+    let gid = eng.create_graph("persist_me").unwrap_or_default();
+    let _ = Command::SetParam {
+        graph_id: gid.clone(),
+        node_id: "n1".to_string(),
+        key: "seed".to_string(),
+        value: 123.0,
+    }
+    .dispatch(&mut eng);
+    assert!(eng.save_db(&db).is_ok());
+
+    let reloaded = ShaderEngine::open_or_seed(&db);
+    assert!(reloaded.is_ok());
+    if let Ok(re) = reloaded {
+        assert!(re.graph(&gid).is_ok());
+        let a = eng.eval_height(&gid, 64).unwrap_or_default();
+        let b = re.eval_height(&gid, 64).unwrap_or_default();
+        assert_eq!(a, b);
+    }
+    let _ = std::fs::remove_file(&db);
+}
+
+#[test]
+fn sloped_heightfield_produces_non_neutral_normal() {
+    let size = 32usize;
+    let mut slope = vec![0.0f32; size * size];
+    for y in 0..size {
+        for x in 0..size {
+            slope[y * size + x] = x as f32 / (size - 1) as f32;
+        }
+    }
+    let rgb = height_to_normal(&slope, size, 3.0);
+    assert_eq!(rgb.len(), size * size);
+    assert!(rgb.iter().any(|px| *px != [128, 128, 255]));
+    assert!(rgb.iter().all(|px| px[2] >= 128));
+}
+
+#[test]
+fn normal_strength_amplifies_normal_tilt() {
+    let size = 32usize;
+    let mut slope = vec![0.0f32; size * size];
+    for y in 0..size {
+        for x in 0..size {
+            slope[y * size + x] = (x as f32 / size as f32) * 0.25;
+        }
+    }
+    let mild = height_to_normal(&slope, size, 1.0);
+    let strong = height_to_normal(&slope, size, 8.0);
+    let center = (size / 2) * size + (size / 2);
+    let mild_dx = (mild[center][0] as i32 - 128).abs();
+    let strong_dx = (strong[center][0] as i32 - 128).abs();
+    assert!(strong_dx >= mild_dx);
+}
+
+#[test]
+fn invert_node_keeps_output_bounded() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let id = eng.create_graph("inv probe").unwrap_or_default();
+    let res = Command::AddNode {
+        graph_id: id.clone(),
+        kind: "invert".to_string(),
+        params: HashMap::new(),
+    }
+    .dispatch(&mut eng);
+    assert!(res.is_ok());
+    let h = eng.eval_height(&id, 64).unwrap_or_default();
+    assert!(h.iter().all(|v| v.is_finite() && *v >= 0.0 && *v <= 1.0));
+}
+
+#[test]
+fn threshold_node_stays_bounded() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let id = eng.create_graph("thresh probe").unwrap_or_default();
+    let mut params = HashMap::new();
+    params.insert("level".to_string(), 0.5);
+    let res = Command::AddNode {
+        graph_id: id.clone(),
+        kind: "threshold".to_string(),
+        params,
+    }
+    .dispatch(&mut eng);
+    assert!(res.is_ok());
+    let h = eng.eval_height(&id, 64).unwrap_or_default();
+    assert!(h.iter().all(|v| v.is_finite() && *v >= 0.0 && *v <= 1.0));
+}
+
+#[test]
+fn levels_and_smoothstep_clamp_output_range() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let id = eng.create_graph("levels probe").unwrap_or_default();
+    for kind in ["levels", "smoothstep"] {
+        let res = Command::AddNode {
+            graph_id: id.clone(),
+            kind: kind.to_string(),
+            params: HashMap::new(),
+        }
+        .dispatch(&mut eng);
+        assert!(res.is_ok());
+    }
+    let h = eng.eval_height(&id, 64).unwrap_or_default();
+    assert!(h.iter().all(|v| v.is_finite() && *v >= 0.0 && *v <= 1.0));
+}
+
+#[test]
+fn command_list_graphs_and_list_presets_return_expected_counts() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let presets = Command::ListPresets.dispatch(&mut eng).unwrap_or_default();
+    let preset_len = presets
+        .get("presets")
+        .and_then(|v| v.as_array())
+        .map_or(0, Vec::len);
+    assert_eq!(preset_len, 4);
+
+    let _ = eng.create_graph("extra_graph");
+    let graphs = Command::ListGraphs.dispatch(&mut eng).unwrap_or_default();
+    let graph_len = graphs
+        .get("graphs")
+        .and_then(|v| v.as_array())
+        .map_or(0, Vec::len);
+    assert!(graph_len >= 2);
+}
+
+#[test]
+fn command_summary_contains_active_graph_and_nodes() {
+    use shadercraft_core::Command;
+    let mut eng = ShaderEngine::default();
+    let summary = Command::Summary.dispatch(&mut eng).unwrap_or_default();
+    assert!(summary.get("active_graph").is_some());
+    assert!(summary.get("graph").is_some());
+}

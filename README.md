@@ -1,5 +1,6 @@
 # ShaderCraft
 
+[![CI](https://github.com/sandraschi/shadercraft/actions/workflows/ci.yml/badge.svg)](https://github.com/sandraschi/shadercraft/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](./LICENSE-MIT)
 [![Rust: Safe](https://img.shields.io/badge/rust-forbid%20unsafe__code-orange?logo=rust)](./Cargo.toml)
 [![GUI: egui 0.37](https://img.shields.io/badge/GUI-egui%200.37-00a8e8)](./crates/shadercraft-app/Cargo.toml)

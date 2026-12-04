@@ -1307,4 +1307,68 @@ mod tests {
         harness.run();
         let _ = std::fs::remove_file(&app.db_path);
     }
+
+    #[test]
+    fn headless_egui_kittest_light_mode_renders_all_pages() {
+        let mut app = temp_app();
+        app.dark_mode = false;
+        for page in [
+            Page::GraphEditor,
+            Page::Preview,
+            Page::PbrMaps,
+            Page::Presets,
+            Page::Chat,
+            Page::Help,
+        ] {
+            app.goto(page, 0);
+            let mut harness = Harness::new_ui(|ui| {
+                let ctx = ui.ctx().clone();
+                app.apply_theme(&ctx);
+                app.render_page(ui);
+            });
+            harness.run();
+        }
+        let _ = std::fs::remove_file(&app.db_path);
+    }
+
+    #[test]
+    fn headless_egui_kittest_german_locale_renders() {
+        let mut app = temp_app();
+        app.locale = AppLocale::De;
+        app.goto(Page::Help, 0);
+        let mut harness = Harness::new_ui(|ui| {
+            let ctx = ui.ctx().clone();
+            app.render_menu_bar(&ctx, ui);
+            app.render_sidebar(ui);
+            app.render_page(ui);
+        });
+        harness.run();
+        drop(harness);
+        let _ = std::fs::remove_file(&app.db_path);
+    }
+
+    #[test]
+    fn headless_egui_kittest_modals_render() {
+        let mut app = temp_app();
+        app.show_palette = true;
+        app.show_shortcuts = true;
+        app.show_licenses = true;
+        app.show_about = true;
+        let mut harness = Harness::new_ui(|ui| {
+            let ctx = ui.ctx().clone();
+            app.render_modals(&ctx);
+        });
+        harness.run();
+        drop(harness);
+        let _ = std::fs::remove_file(&app.db_path);
+    }
+
+    #[test]
+    fn chat_context_builder_includes_active_graph_and_stats() {
+        let mut app = temp_app();
+        let ctx_str = app.build_chat_context();
+        assert!(ctx_str.contains(&app.graph_id));
+        assert!(ctx_str.contains("heightfield"));
+        let _ = std::fs::remove_file(&app.db_path);
+    }
 }

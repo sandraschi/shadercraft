@@ -12,7 +12,7 @@ name = "shadercraft-app"
 path = "src/main.rs"
 
 [dependencies]
-craft-ai-ui = { path = "../../../aicraft/crates/craft-ai-ui" }
+craft-ai-ui = { git = "https://github.com/sandraschi/aicraft.git", rev = "85b5911" }
 eframe.workspace = true
 egui.workspace = true
 shadercraft-core = { path = "../shadercraft-core" }

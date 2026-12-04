@@ -1,5 +1,7 @@
 /target
 /dist
+/data
+xtask/Cargo.lock
 *.exe
 *.zip
 *.mcpb

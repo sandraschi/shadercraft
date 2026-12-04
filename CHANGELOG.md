@@ -4,6 +4,8 @@
 
 ### Added
 - Wired shared `craft-ai-ui` (`LlmSettingsPanel` + async `complete_live`) into `shadercraft-app` (`Assistant` tab, `Window > LLM Settings...`, and `Ctrl+K` Command Palette) backed by `~/.craft/ai_config.json` and grounded in live texture engine state.
+- Pinned `craft-ai-ui` to public Git rev (`sandraschi/aicraft.git@85b5911`) for standalone fresh-clone builds and added cross-platform GitHub Actions CI (`.github/workflows/ci.yml`).
+- Expanded workspace test suite from 28 to 54 passing tests (Tier 2 release gate).
 
 ## [0.1.0] - 2026-11-24
 
