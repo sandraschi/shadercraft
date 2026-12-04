@@ -18,3 +18,5 @@ ShaderCraft is dual-licensed under `MIT OR Apache-2.0` and authored by Sandra Sc
 ## Bundled Assets
 
 - `assets/shader.svg` -- Original vector texture-node icon authored for ShaderCraft (`CC0-1.0 / MIT`).
+- `docs/screenshots/dark.png` -- Captured from live ShaderCraft desktop studio (`scripts/capture-screenshots.ps1`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/screenshots/light.png` -- Captured from live ShaderCraft desktop studio (`scripts/capture-screenshots.ps1`) by Sandra Schipal (`MIT OR Apache-2.0`).

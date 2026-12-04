@@ -6,7 +6,7 @@ mod chat;
 mod help_docs;
 mod subapps;
 
-use app::ShaderCraftApp;
+use app::{Page, ShaderCraftApp};
 use shadercraft_core::{default_db_path, Command, ShaderEngine, APP_VERSION};
 use std::path::PathBuf;
 
@@ -15,7 +15,7 @@ fn main() -> eframe::Result<()> {
 
     if args.iter().any(|a| a == "-h" || a == "--help") {
         println!(
-            "ShaderCraft Desktop Studio v{APP_VERSION}\n\nUsage: shadercraft-app [OPTIONS]\n\nOptions:\n  --db <PATH>   Override SQLite database path\n  --smoke       Run non-interactive smoke verification and exit 0\n  -h, --help    Print help\n  -V, --version Print version"
+            "ShaderCraft Desktop Studio v{APP_VERSION}\n\nUsage: shadercraft-app [OPTIONS]\n\nOptions:\n  --db <PATH>     Override SQLite database path\n  --light         Start in high-contrast Light theme\n  --page <NAME>   Initial page (graph, preview, pbr, presets, chat, help)\n  --smoke         Run non-interactive smoke verification and exit 0\n  -h, --help      Print help\n  -V, --version   Print version"
         );
         return Ok(());
     }
@@ -25,10 +25,23 @@ fn main() -> eframe::Result<()> {
     }
 
     let mut db_path: Option<PathBuf> = None;
+    let mut start_page: Option<Page> = None;
+    let start_light = args.iter().any(|a| a == "--light");
     let mut idx = 1;
     while idx < args.len() {
         if args[idx] == "--db" && idx + 1 < args.len() {
             db_path = Some(PathBuf::from(&args[idx + 1]));
+            idx += 2;
+        } else if args[idx] == "--page" && idx + 1 < args.len() {
+            start_page = match args[idx + 1].to_ascii_lowercase().as_str() {
+                "graph" => Some(Page::GraphEditor),
+                "preview" => Some(Page::Preview),
+                "pbr" => Some(Page::PbrMaps),
+                "presets" => Some(Page::Presets),
+                "chat" => Some(Page::Chat),
+                "help" => Some(Page::Help),
+                _ => None,
+            };
             idx += 2;
         } else {
             idx += 1;
@@ -66,6 +79,15 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "ShaderCraft Studio",
         options,
-        Box::new(move |_cc| Ok(Box::new(ShaderCraftApp::with_db_path(resolved_db)))),
+        Box::new(move |_cc| {
+            let mut app = ShaderCraftApp::with_db_path(resolved_db);
+            if start_light {
+                app.dark_mode = false;
+            }
+            if let Some(p) = start_page {
+                app.goto(p, 0);
+            }
+            Ok(Box::new(app))
+        }),
     )
 }

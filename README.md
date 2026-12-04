@@ -13,6 +13,20 @@
 
 ---
 
+## Preview
+
+| Dark Studio (5-Map PBR Derivation Grid) | Light Studio (Node Graph & PBR Sliders) |
+| :---: | :---: |
+| ![ShaderCraft Dark PBR Maps](docs/screenshots/dark.png) | ![ShaderCraft Light Graph Editor](docs/screenshots/light.png) |
+
+Regenerate local screenshots into `docs/screenshots/`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\capture-screenshots.ps1
+```
+
+---
+
 ## Overview
 
 ShaderCraft replaces heavyweight node-based texture tools with a zero-dependency native Rust desktop studio (`#![forbid(unsafe_code)]`) and sandboxed MCP `2026-07-28` server. Given the same graph and seed, the deterministic CPU engine renders byte-identical tileable textures on every machine and derives a complete 5-map PBR material set (`albedo`, `height`, `normal`, `roughness`, `metallic`).

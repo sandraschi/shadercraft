@@ -9,4 +9,5 @@
 - [x] Cross-platform GitHub Actions CI (Windows, macOS, Linux)
 - [x] Tier 2 workspace test floor (>= 50 tests passing)
 - [x] Headless verification across every sub-app workbench
-- [ ] Attach Dark/Light studio screenshots before public submission to `https://getartcraft.com/beta`
+- [x] Attach Dark/Light studio screenshots (`docs/screenshots/dark.png`, `docs/screenshots/light.png`)
+- [ ] Submit application to `https://getartcraft.com/beta`
