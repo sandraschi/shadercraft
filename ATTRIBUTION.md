@@ -20,3 +20,10 @@ ShaderCraft is dual-licensed under `MIT OR Apache-2.0` and authored by Sandra Sc
 - `assets/shader.svg` -- Original vector texture-node icon authored for ShaderCraft (`CC0-1.0 / MIT`).
 - `docs/screenshots/dark.png` -- Captured from live ShaderCraft desktop studio (`scripts/capture-screenshots.ps1`) by Sandra Schipal (`MIT OR Apache-2.0`).
 - `docs/screenshots/light.png` -- Captured from live ShaderCraft desktop studio (`scripts/capture-screenshots.ps1`) by Sandra Schipal (`MIT OR Apache-2.0`).
+
+## Release documentation assets
+
+- `docs/booklet/cover_preview.png` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/booklet/shadercraft-manual-v0.1.0.designcraft` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/booklet/shadercraft-manual-v0.1.0.epub` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/booklet/shadercraft-manual-v0.1.0.pdf` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
