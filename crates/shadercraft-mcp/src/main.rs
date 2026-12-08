@@ -804,7 +804,7 @@ fn run_mcp_stdio(engine: &mut ShaderEngine, db_path: &Path, roots: &AutomationRo
     let mut stdout = io::stdout();
     for line in stdin.lock().lines() {
         let Ok(raw) = line else { break };
-        let trimmed = raw.trim();
+        let trimmed = raw.trim().trim_start_matches('\u{feff}').trim();
         if trimmed.is_empty() {
             continue;
         }
@@ -893,7 +893,7 @@ mod tests {
         let (roots, base) = temp_roots("traverse");
         let deep = roots.write.join("sub").join("deep");
         let _ = std::fs::create_dir_all(&deep);
-        let escaped = enforce_write_path(&roots, &deep, "..\\..\\..\\evil.png");
+        let escaped = enforce_write_path(&roots, &deep, "../../../evil.png");
         assert!(escaped.is_err());
         let inside = enforce_write_path(&roots, &deep, "tile.png");
         assert!(inside.is_ok());
