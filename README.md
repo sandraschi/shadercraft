@@ -10,6 +10,8 @@
 [![MCP: 2026-07-28 stdio](https://img.shields.io/badge/MCP-2026--07--28%20stdio-7c3aed)](./crates/shadercraft-mcp/src/main.rs)
 [![ArtCraft: 3-Tier](https://img.shields.io/badge/ArtCraft-L1%20%7C%20L2%20%7C%20L3-16a34a)](./Cargo.toml)
 
+> **Owner's Manual (Read on iPhone / Tablet / Desktop)**: Download the [**EPUB 3 e-book**](https://github.com/sandraschi/shadercraft/releases/download/v0.1.0/shadercraft-manual-v0.1.0.epub) (Apple Books, Kindle, Kobo, Calibre) or the [**Print-Ready A5 PDF**](https://github.com/sandraschi/shadercraft/releases/download/v0.1.0/shadercraft-manual-v0.1.0.pdf) ([source files](docs/booklet/)).
+
 **Pure-Rust Procedural Texture Forge, Deterministic Node-Graph Synthesizer & 5-Map PBR Exporter for Game Art** (`L1 shadercraft-core` + `L2 shadercraft-mcp` + `L3 shadercraft-app`).
 
 ---
