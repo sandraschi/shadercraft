@@ -1,6 +1,7 @@
 # ShaderCraft
 
 [![CI](https://github.com/sandraschi/shadercraft/actions/workflows/ci.yml/badge.svg)](https://github.com/sandraschi/shadercraft/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sandraschi/shadercraft)](https://github.com/sandraschi/shadercraft/releases/tag/v0.1.0)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](./LICENSE-MIT)
 [![Rust: Safe](https://img.shields.io/badge/rust-forbid%20unsafe__code-orange?logo=rust)](./Cargo.toml)
 [![GUI: egui 0.37](https://img.shields.io/badge/GUI-egui%200.37-00a8e8)](./crates/shadercraft-app/Cargo.toml)
@@ -110,6 +111,14 @@ shadercraft-mcp (L2: clap CLI + sandboxed MCP stdio) --+
 | `eval-preview-stats [--size 256]` | `eval_preview_stats` | Evaluate heightfield min/max/mean statistics |
 | `render-png --map M --size S --out FILE` | `render_png` | Render one map (`albedo`, `height`, `normal`, `roughness`, `metallic`) to PNG |
 | `export-pbr-set --size S --out-dir DIR` | `export_pbr_set` | Export all 5 PBR maps as PNGs into a directory |
+
+---
+
+## Install
+
+Download the per-user Windows installer (`shadercraft-0.1.0-setup.exe`), plain Windows binaries (`shadercraft-app.exe`, `shadercraft-mcp.exe`), or Claude Desktop MCP bundle (`shadercraft-v0.1.0.mcpb`) with `SHA256SUMS.txt` from [GitHub Releases (v0.1.0)](https://github.com/sandraschi/shadercraft/releases/tag/v0.1.0).
+
+Windows may show a SmartScreen warning because the installer is unsigned: choose **More info > Run anyway**.
 
 ---
 
