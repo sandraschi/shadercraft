@@ -491,6 +491,30 @@ fn tool_graph_id(args: &Value, engine: &ShaderEngine) -> String {
         .unwrap_or_else(|| engine.active_graph.clone())
 }
 
+/// Newest MCP revision this server speaks.
+const PROTOCOL_VERSION: &str = "2026-07-28";
+/// Revisions this server can answer in. On `initialize` the client's requested version is
+/// echoed when listed, else [`PROTOCOL_VERSION`] (MCP version negotiation, as in devcraft).
+/// Claude Code rejected a fixed 2026-07-28 reply ("protocol version is not supported"), BUG-098.
+const SUPPORTED_PROTOCOL_VERSIONS: &[&str] = &[
+    PROTOCOL_VERSION,
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05",
+];
+
+fn negotiate_protocol(params: Option<&serde_json::Value>) -> &'static str {
+    let asked = params
+        .and_then(|p| p.get("protocolVersion"))
+        .and_then(serde_json::Value::as_str);
+    SUPPORTED_PROTOCOL_VERSIONS
+        .iter()
+        .copied()
+        .find(|v| Some(*v) == asked)
+        .unwrap_or(PROTOCOL_VERSION)
+}
+
 pub fn handle_mcp_request(
     req: &Value,
     engine: &mut ShaderEngine,
@@ -510,7 +534,7 @@ pub fn handle_mcp_request(
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
-                "protocolVersion": "2026-07-28",
+                "protocolVersion": negotiate_protocol(req.get("params")),
                 "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": {
                     "name": "shadercraft-mcp",
@@ -1057,5 +1081,19 @@ mod tests {
         assert!(probe.exists());
         let _ = std::fs::remove_file(&db);
         let _ = std::fs::remove_dir_all(base);
+    }
+}
+
+#[cfg(test)]
+mod bug098_negotiate_tests {
+    use super::*;
+
+    #[test]
+    fn initialize_echoes_a_supported_client_version() {
+        let p = |v: &str| serde_json::json!({ "protocolVersion": v });
+        assert_eq!(negotiate_protocol(Some(&p("2024-11-05"))), "2024-11-05");
+        assert_eq!(negotiate_protocol(Some(&p("2025-06-18"))), "2025-06-18");
+        assert_eq!(negotiate_protocol(Some(&p("1999-01-01"))), PROTOCOL_VERSION);
+        assert_eq!(negotiate_protocol(None), PROTOCOL_VERSION);
     }
 }
