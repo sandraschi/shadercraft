@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-24
+
+Changes since v0.1.0 (commit subjects, newest first):
+
+- fix(mcp): negotiate protocolVersion on initialize instead of hardcoding 2026-07-28
+- docs(agents): add fleet rules for LF line endings and a single trunk
+- docs(help): HELP.md gets the seven Help Center sections
+
 ## [Unreleased]
 
 ### Added

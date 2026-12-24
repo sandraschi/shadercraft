@@ -3082,7 +3082,7 @@ dependencies = [
 
 [[package]]
 name = "shadercraft-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "craft-ai-ui",
  "eframe",
@@ -3095,7 +3095,7 @@ dependencies = [
 
 [[package]]
 name = "shadercraft-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
  "rusqlite",
@@ -3106,7 +3106,7 @@ dependencies = [
 
 [[package]]
 name = "shadercraft-mcp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "serde",
